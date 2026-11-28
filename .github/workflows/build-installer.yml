@@ -1,0 +1,26 @@
+# Builds OutCold 808 Clear on a GitHub Mac and publishes a double-click installer.
+# Download it from the run's "Artifacts" section on the Actions tab.
+name: Build installer
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build plugin (Apple Silicon + Intel)
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release -j 4
+
+      - name: Make installer
+        run: bash make_installer.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OutCold-808-Clear-Installer
+          path: dist/*.pkg
